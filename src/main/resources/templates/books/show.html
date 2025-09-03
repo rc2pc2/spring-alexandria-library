@@ -1,0 +1,112 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <div th:replace="~{fragments/resources :: headTags}"></div>
+    <title>Book : [[${book.title}]]</title>
+</head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar('book')}"></nav>
+    <main class="container" th:object="${book}">
+        <section class="row mb-3">
+            <div class="col-12">
+                <h1 class="fw-bold mb-3">[[*{title}]]</h1>
+                <h2 class="mb-3">Written by: [[*{author}]]</h2>
+                
+                <th:block th:if="${book.getCategories().size() > 0}">
+                    <h3 class="mb-2">Categories:</h3>
+                    <ul class="mb-3 ps-4"> 
+                        <li th:each="category : *{categories}" th:text="${category.name}"/>
+                    </ul>
+                </th:block>
+                <th:block th:unless="${book.getCategories().size() > 0}">
+                    <p class="mb-3 alert alert-info">This book has no categories</p>
+                </th:block>
+
+                <h3 class="mb-3">Published by: [[*{publisher}]]</h3>
+                <h4 class="mb-3">ISBN: [[*{isbn}]]</h4>
+                <h5 class="mb-3">Publication date: [[*{publicationDate}]]</h5>
+                <p class="mb-3">Available copies: [[*{numberOfCopies}]]</p>
+                <p th:text="*{synopsis}" />
+            </div>
+        </section>
+
+        <section class="row mb-3 borrowings">
+            <div class="col-12" th:unless="${book.getBorrowings().size() > 0}">
+                <div class="alert alert-warning">
+                    <h4>
+                        There is no borrowing history for this book!
+                    </h4>
+                </div>
+            </div>
+            <div class="col-12" th:if="${book.getBorrowings().size() > 0}">
+                <h2 class="fw-bold">
+                    Borrowings:
+                </h2>
+                <table class="table" >
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Borrowing Date</th>
+                            <th>Return Date</th>
+                            <th>Notes</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="borrowing : *{borrowings}">
+                            <td>[[${borrowing.id}]]</td>
+                            <td>[[${borrowing.borrowingDate}]]</td>
+                            <td th:if="${borrowing.returnDate} != null">[[${borrowing.returnDate}]]</td>
+                            <td th:unless="${borrowing.returnDate} != null">Not returned yet</td>
+                            <td>[[${borrowing.notes}]]</td>
+
+                            <td>
+                                <a th:href="@{|/borrowings/edit/${borrowing.id}|}" class="btn btn-success btn-sm">Update</a>
+                            </td>
+
+
+                            <!-- <td> -->
+                                
+                            <!--                            
+                                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" th:data-bs-target="'#delete-modal-' + ${book.id}">
+                                        Delete
+                                </button>
+                                <div class="modal fade" th:id="'delete-modal-' + ${book.id}" tabindex="-1"
+                                    aria-labelledby="delete-modal" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5" id="exampleModalLabel">
+                                                    Deleting "[[${book.title} ]]"
+                                                </h1>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                Are you sure you want to delete the book with title <strong>"[[${book.title}]]"</strong>?
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <form class="d-inline-block" th:action="@{/books/delete/{id}(id=${book.id})}" method="post">
+                                                    <button type="submit" class="btn btn-danger">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div> -->
+                            <!-- </td> -->
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+    </main>
+    <div th:replace="~{fragments/resources :: scripts}"></div>
+</body>
+
+</html>

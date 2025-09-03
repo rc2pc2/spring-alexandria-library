@@ -1,0 +1,112 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <div th:replace="~{fragments/resources :: headTags}"></div>
+    <title>Books</title>
+</head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar('books')}"></nav>
+    <main class="container">
+        <h1>Books</h1>
+        <hr />
+        <div class="mb-3 d-flex justify-content-between align-items-start">
+            <a th:href="@{/books/create}" class="me-auto btn btn-primary btn-sm" sec:authorize="hasAuthority('ADMIN')">
+                Create a new book
+            </a>
+            <h3 th:text="'Ciao ' + ${username}" />
+        </div>
+
+
+        <section class="row">
+            <div class="col-12">
+                <table class="table" th:if="${books.size() > 0}">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>ISBN-13</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Publisher</th>
+                            <th>Date</th>
+                            <th>Copies</th>
+                            <th></th>
+                            <th></th>
+                            <th sec:authorize="hasAuthority('ADMIN')"></th>
+		                    <th sec:authorize="hasAuthority('ADMIN')"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="book : ${books}" th:object="${book}">
+                            <td>[[*{id}]]</td>
+                            <td>[[*{isbn}]]</td>
+                            <td>[[*{title}]]</td>
+                            <td>[[*{author}]]</td>
+                            <td>[[*{publisher}]]</td>
+                            <td>[[*{publicationDate}]]</td>
+                            <td>[[*{numberOfCopies}]]</td>
+                            <td>
+                                <a th:href="@{/books/{id}/borrow(id=${book.id})}" class="btn btn-outline-primary btn-sm">Borrow</a>
+                            </td>
+                            <td>
+                                <a th:href="@{/books/{id}(id=${book.id})}" class="btn btn-primary btn-sm">Show</a>
+                            </td>
+                            <td sec:authorize="hasAuthority('ADMIN')">
+                                <a th:href="@{/books/edit/{id}(id=${book.id})}" class="btn btn-success btn-sm">Edit</a>
+                            </td>
+                            <td sec:authorize="hasAuthority('ADMIN')">
+                                <!-- & Form senza modale, con semplice "bottone" -->
+                                <!-- <form action="#" th:action="@{/books/delete/{id}(id=${book.id})}" method="post">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form> -->
+
+                                
+                                <!-- ! Form con modale di boostrap diviso in:  -->
+                                <!-- # A: bottone che fa partire la modale -->
+                                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" th:data-bs-target="'#delete-modal-' + ${book.id}">
+                                        Delete
+                                </button>
+
+                                <!-- # B: modale che appae solo dopo il click sul relativo bottone -->
+                                <div class="modal fade" th:id="'delete-modal-' + ${book.id}" tabindex="-1"
+                                    aria-labelledby="delete-modal" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5" id="exampleModalLabel">
+                                                    Deleting "[[${book.title} ]]"
+                                                </h1>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                Are you sure you want to delete the book with title <strong>"[[${book.title}]]"</strong>?
+                                            </div>
+                                            <div class="modal-footer">
+                                                <!-- % bottone da cliccare per chiudere la modale senza effetti -->
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <!-- ! vero bottone della modale che fa partire la nostra action di cancellazione chiamando il metodo delete --> 
+                                                <form class="d-inline-block" th:action="@{/books/delete/{id}(id=${book.id})}" method="post">
+                                                    <button type="submit" class="btn btn-danger">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p th:text="'No books are available at the moment...'" th:unless="${books.size() > 0}" />
+            </div>
+        </section>
+
+
+    </main>
+    <div th:replace="~{fragments/resources :: scripts}"></div>
+</body>
+
+</html>

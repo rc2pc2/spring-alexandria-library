@@ -1,0 +1,27 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <div th:replace="~{fragments/resources :: headTags}"></div>
+    <title>Categories</title>
+</head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar('categories')}"></nav>
+    <main class="container" th:object="${category}">
+        <h1>Category "[[*{name}]]"</h1>
+        <hr />
+
+        <section class="row mb-3">
+            <div class="col-12">
+                <h1 class="fw-bold mb-3">[[*{name}]]</h1>
+                <p class="mb-3">Books in this category: [[*{books.size()}]]</p>
+                <p th:text="*{description}" />
+            </div>
+        </section>
+
+    </main>
+    <div th:replace="~{fragments/resources :: scripts}"></div>
+</body>
+
+</html>
